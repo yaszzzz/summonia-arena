@@ -10,7 +10,7 @@ module mulyono_adventure::mulyono_coin {
         // Membuat mata uang baru menggunakan library sui::coin
         let (treasury_cap, metadata) = coin::create_currency(
             otw,            // OTW sebagai bukti kepemilikan modul
-            7,              // Jumlah desimal koin (seperti 18 pada ETH atau 9 pada SUI)
+            7,              // Coin decimals
             b"MLYN",        // Simbol koin
             b"Mulyono Adventure Coin", // Nama koin
             b"Mulyono Adventure Coin - Join the epic journey!", // Deskripsi
@@ -19,23 +19,21 @@ module mulyono_adventure::mulyono_coin {
             ctx
         );
 
-        // Membekukan metadata agar tidak bisa diubah lagi (opsional, tapi disarankan untuk koin tetap)
+        // Freeze metadata (optional)
         transfer::public_freeze_object(metadata);
         
-        // Mentransfer TreasuryCap ke pengirim (deployer). 
-        // TreasuryCap memberikan hak eksklusif untuk mencetak (mint) koin ini.
+        // Transfer TreasuryCap to deployer for minting rights.
         transfer::public_transfer(treasury_cap, tx_context::sender(ctx));
     }
 
-    /// mint: Fungsi untuk mencetak koin baru
-    /// Hanya pengguna yang memiliki TreasuryCap yang bisa memanggil fungsi ini.
+    /// Only TreasuryCap holder can mint.
     public entry fun mint(
         treasury_cap: &mut TreasuryCap<MULYONO_COIN>, 
         amount: u64,
         recipient: address, 
         ctx: &mut TxContext
     ) {
-        // Mencetak koin sebanyak 'amount' dan mengirimkannya langsung ke 'recipient'
+        // Mint amount to recipient
         coin::mint_and_transfer(treasury_cap, amount, recipient, ctx);
     }
 }

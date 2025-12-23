@@ -100,7 +100,7 @@ module sui_hero::hero {
         transfer::public_transfer(admin_cap, ctx.sender());
     }
 
-    /// mint_hero: Sekarang menyertakan elemen dan rarity (random pseudo-logic or param)
+    /// mint_hero: Creates new hero with defined attributes.
     public entry fun mint_hero(
         name: String, 
         cakra: String, 
@@ -112,7 +112,7 @@ module sui_hero::hero {
     ) {
         assert!(element <= 3, EInvalidElement);
         
-        // Multiplier based on rarity (simplified: affects starting stats)
+        // rarity-based multiplier for stats
         let stat_mult = match (rarity) {
             1 => 120, // Rare 1.2x
             2 => 150, // Epic 1.5x
@@ -141,7 +141,7 @@ module sui_hero::hero {
         transfer::public_transfer(hero, tx_context::sender(ctx));
     }
 
-    /// update_stamina: Helper to refresh stamina based on time
+    /// update_stamina: Refreshes stamina based on time.
     fun update_stamina(hero: &mut Hero, clock: &Clock) {
         let now = clock::timestamp_ms(clock);
         let elapsed_ms = now - hero.last_update;
@@ -159,7 +159,7 @@ module sui_hero::hero {
         };
     }
 
-    /// battle: Enhanced PvE logic with stamina, elements, and coin rewards
+    /// battle: PvE logic with stamina, elements, and rewards.
     public entry fun battle(
         hero: &mut Hero, 
         monster_level: u64, 
@@ -261,7 +261,7 @@ module sui_hero::hero {
         }
     }
 
-    /// gain_exp: Menambah poin pengalaman (XP) ke hero
+    /// gain_exp: Add experience to hero.
     public entry fun gain_exp(hero: &mut Hero, amount: u64) {
         hero.exp = hero.exp + amount;
         let exp_needed = 100 * hero.level;
@@ -305,7 +305,7 @@ module sui_hero::hero {
         };
     }
 
-    /// refresh_stamina: Trigger manual calculation of stamina based on clock
+    /// refresh_stamina: Manual stamina update.
     public entry fun refresh_stamina(hero: &mut Hero, clock: &Clock) {
         update_stamina(hero, clock);
     }
@@ -316,8 +316,7 @@ module sui_hero::hero {
         hero.last_update = clock::timestamp_ms(clock);
     }
 
-    /// evolve_hero: Mints a new hero with specific stats (Migration logic)
-    /// This allows transforming an old object representation into the latest version.
+    /// evolve_hero: Migrate/Update hero stats.
     public entry fun evolve_hero(
         name: String,
         hp: u64,
